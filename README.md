@@ -44,6 +44,14 @@
 
 ---
 
+## Technical Article
+
+Read the engineering deep dive by **Prajin M**:
+
+- **[How I Built RepoDecode: An AI-Powered Codebase Assistant Using RAG](https://dev.to/prajin2k/how-i-built-repodecode-an-ai-powered-codebase-assistant-using-rag-3ej1)** — Covers RepoDecode's full-stack architecture, cloud-native Node.js RAG pipeline, Gemini embeddings and Groq LLM integration, production debugging, and backend startup/cold-start reliability improvements.
+
+---
+
 ## Core Features
 
 - **Multi-Source Repository Ingestion**:
