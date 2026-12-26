@@ -1,5 +1,5 @@
 import React, { createContext, useState, useEffect, useContext } from 'react';
-import { apiFetch } from '../config/api';
+import { apiFetch, ensureBackendReady } from '../config/api';
 
 const AuthContext = createContext(null);
 
@@ -42,7 +42,9 @@ export const AuthProvider = ({ children }) => {
     checkLoggedIn();
   }, []);
 
-  const login = async (emailOrUsername, password) => {
+  const login = async (emailOrUsername, password, { onWarming } = {}) => {
+    await ensureBackendReady({ onWarming });
+
     const res = await apiFetch('/api/auth/login', {
       method: 'POST',
       headers: {
@@ -51,7 +53,7 @@ export const AuthProvider = ({ children }) => {
       body: JSON.stringify({ emailOrUsername, password }),
     });
 
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
 
     if (!res.ok) {
       throw new Error(data.message || 'Login failed');
@@ -66,7 +68,9 @@ export const AuthProvider = ({ children }) => {
     return data;
   };
 
-  const register = async (username, email, password) => {
+  const register = async (username, email, password, { onWarming } = {}) => {
+    await ensureBackendReady({ onWarming });
+
     const res = await apiFetch('/api/auth/register', {
       method: 'POST',
       headers: {
@@ -75,7 +79,7 @@ export const AuthProvider = ({ children }) => {
       body: JSON.stringify({ username, email, password }),
     });
 
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
 
     if (!res.ok) {
       throw new Error(data.message || 'Registration failed');

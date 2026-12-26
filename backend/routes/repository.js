@@ -146,6 +146,14 @@ const triggerBackgroundIndexing = (repository, files) => {
       await indexRepositoryRAG(repository, files);
     } catch (err) {
       console.error(`[Background Indexing Error] repo=${repository._id}:`, err.message);
+      try {
+        await Repository.findByIdAndUpdate(repository._id, {
+          indexingStatus: 'failed',
+          indexingError: 'Background indexing encountered an unexpected error. Click Re-index to retry.',
+        });
+      } catch (updateErr) {
+        console.error(`[Background Indexing Status Update Error] repo=${repository._id}:`, updateErr.message);
+      }
     }
   });
 };

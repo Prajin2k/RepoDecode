@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import AuthLayout from '../components/AuthLayout';
@@ -11,13 +11,18 @@ const Register = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [warmingMessage, setWarmingMessage] = useState('');
   const [loading, setLoading] = useState(false);
+  const submittingRef = useRef(false);
   const { register } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submittingRef.current || loading) return;
+
     setError('');
+    setWarmingMessage('');
 
     if (!username || !email || !password) {
       setError('Please fill in all fields');
@@ -34,13 +39,18 @@ const Register = () => {
       return;
     }
 
+    submittingRef.current = true;
     setLoading(true);
     try {
-      await register(username, email, password);
+      await register(username, email, password, {
+        onWarming: (msg) => setWarmingMessage(msg),
+      });
       navigate('/dashboard');
     } catch (err) {
       setError(err.message || 'Registration failed');
     } finally {
+      submittingRef.current = false;
+      setWarmingMessage('');
       setLoading(false);
     }
   };
@@ -56,6 +66,13 @@ const Register = () => {
           Create your AI-powered repository intelligence workspace.
         </p>
       </div>
+
+      {warmingMessage && (
+        <div className="alert alert-info py-2 px-3 border-0 bg-primary bg-opacity-10 text-info small rounded mb-3 d-flex align-items-center" role="status">
+          <span className="spinner-border spinner-border-sm me-2 flex-shrink-0" aria-hidden="true"></span>
+          <span>{warmingMessage}</span>
+        </div>
+      )}
 
       {error && (
         <div className="alert alert-danger py-2 px-3 border-0 bg-danger bg-opacity-10 text-danger small rounded mb-3" role="alert">

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import AuthLayout from '../components/AuthLayout';
@@ -9,26 +9,36 @@ const Login = () => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [warmingMessage, setWarmingMessage] = useState('');
   const [loading, setLoading] = useState(false);
+  const submittingRef = useRef(false);
   const { login } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submittingRef.current || loading) return;
+
     setError('');
+    setWarmingMessage('');
 
     if (!emailOrUsername || !password) {
       setError('Please fill in all fields');
       return;
     }
 
+    submittingRef.current = true;
     setLoading(true);
     try {
-      await login(emailOrUsername, password);
+      await login(emailOrUsername, password, {
+        onWarming: (msg) => setWarmingMessage(msg),
+      });
       navigate('/dashboard');
     } catch (err) {
       setError(err.message || 'Invalid credentials');
     } finally {
+      submittingRef.current = false;
+      setWarmingMessage('');
       setLoading(false);
     }
   };
@@ -44,6 +54,13 @@ const Login = () => {
           Sign in to continue exploring your RepoDecode workspace.
         </p>
       </div>
+
+      {warmingMessage && (
+        <div className="alert alert-info py-2 px-3 border-0 bg-primary bg-opacity-10 text-info small rounded mb-3 d-flex align-items-center" role="status">
+          <span className="spinner-border spinner-border-sm me-2 flex-shrink-0" aria-hidden="true"></span>
+          <span>{warmingMessage}</span>
+        </div>
+      )}
 
       {error && (
         <div className="alert alert-danger py-2 px-3 border-0 bg-danger bg-opacity-10 text-danger small rounded mb-3" role="alert">
