@@ -20,7 +20,8 @@ This guide covers deploying **RepoDecode** (*Decode. Understand. Build.*) using 
    - `repositories` (metadata, indexing status, embedding model/dimensions)
    - `repositoryfiles` (persistent workspace files, unique index `{ repository: 1, path: 1 }`)
    - `vectorchunks` (code chunk embeddings, unique index `{ repository: 1, chunkId: 1 }`, query index `{ owner: 1, repository: 1, embeddingModel: 1, dimensions: 1 }`)
-   - `chatsessions`
+   - `chatsessions` (conversation history, compound index `{ repository: 1, user: 1 }`)
+   - `embeddingquotas` (daily Pacific Time `dayKey` embedding request counter)
 6. **Vector Search Mode:**
    - Default `VECTOR_SEARCH_MODE=cosine` works out-of-the-box on M0 using bounded cosine similarity in Node.js (no manual Atlas Search index required).
    - Optional: To use MongoDB Atlas `$vectorSearch`, create a Vector Search Index named `vector_index` on `vectorchunks` (`embedding` field, `768` dimensions, `cosine` similarity, filter fields `repository`, `owner`, `embeddingModel`, `dimensions`) and set `VECTOR_SEARCH_MODE=atlas`.
@@ -63,6 +64,8 @@ This guide covers deploying **RepoDecode** (*Decode. Understand. Build.*) using 
 - `MONGODB_URI`
 - `JWT_SECRET` (strong 32+ character random string)
 - `FRONTEND_URL` (production Vercel URL: `https://repodecode.vercel.app`)
+- `ALLOWED_ORIGINS` *(optional — comma-separated list of additional allowed CORS origins)*
+- `MAX_CONCURRENT_AI_STREAMS` *(optional — max concurrent SSE AI streams per backend instance, default `5`)*
 - `GROQ_API_KEY`
 - `GROQ_MODEL=openai/gpt-oss-20b`
 - `GROQ_CODE_MODEL=openai/gpt-oss-120b`
